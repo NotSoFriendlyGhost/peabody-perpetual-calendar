@@ -1,0 +1,856 @@
+@import "tailwindcss";
+
+:root {
+  /* Yale Peabody Museum website palette, on black */
+  --bg: #000;
+  --yale-blue: #00356b;
+  --peabody-blue: #375597;
+  --link-blue: #286dc0;
+  --fg: #ffffff;
+  --muted: #a3a3a3;
+  --line: #2b2b2b;
+  --card: #0d0d0d;
+  /* arrows and focus rings: a lighter Peabody blue so it reads on black */
+  --accent: #7ea3e6;
+  --accent-hover: #ffffff;
+  --ink: #1f1c22;
+}
+
+@theme inline {
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+}
+
+html {
+  color-scheme: dark;
+  background: var(--bg);
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-figtree), system-ui, sans-serif;
+}
+
+/* ── one-screen layout ──────────────────────────────────────────────────── */
+.app {
+  display: flex;
+  height: 100dvh;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* museum-style header band */
+.masthead {
+  flex: none;
+  background: var(--yale-blue);
+  border-bottom: 6px solid var(--peabody-blue);
+  color: #fff;
+}
+.masthead__inner {
+  margin: 0 auto;
+  max-width: 76rem;
+  padding: 1rem 1.5rem 0.85rem;
+}
+.masthead__main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+}
+.masthead__title {
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  font-weight: 300;
+  letter-spacing: 0.05em;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+.masthead__subtitle {
+  margin-top: 0.3rem;
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+/* front / back, styled like the museum site's navigation */
+.side-nav {
+  display: flex;
+  gap: 1.75rem;
+}
+.masthead__controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 2.25rem;
+}
+
+/* annotations on/off switch, beside the side tabs */
+.annot-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  cursor: pointer;
+  padding: 0.15rem 0 0.3rem;
+  border-bottom: 3px solid transparent;
+  color: #fff;
+  text-align: left;
+}
+.annot-toggle:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+.annot-toggle__track {
+  position: relative;
+  flex: none;
+  width: 2.1rem;
+  height: 1.2rem;
+  border: 1.5px solid rgb(255 255 255 / 0.7);
+  border-radius: 999px;
+  transition: background-color 150ms;
+}
+.annot-toggle__knob {
+  position: absolute;
+  top: 50%;
+  left: 0.15rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: #fff;
+  transform: translateY(-50%);
+  transition: transform 150ms;
+}
+.annot-toggle[aria-checked="true"] .annot-toggle__track {
+  background: rgb(255 255 255 / 0.28);
+}
+.annot-toggle[aria-checked="true"] .annot-toggle__knob {
+  transform: translate(0.88rem, -50%);
+}
+.annot-toggle[aria-checked="false"] .side-nav__label {
+  opacity: 0.75;
+}
+/* with annotations off the notes column keeps its room so the calendar stays put */
+.stage__notes[data-off] {
+  visibility: hidden;
+}
+.app[data-annotations="off"] .note-hotspot {
+  cursor: inherit;
+}
+.side-nav__btn {
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  padding: 0.15rem 0 0.3rem;
+  color: #fff;
+  text-align: left;
+  transition: border-color 150ms;
+}
+.side-nav__btn:hover {
+  border-color: rgb(255 255 255 / 0.45);
+}
+.side-nav__btn[aria-selected="true"] {
+  border-color: #fff;
+}
+.side-nav__btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+.side-nav__label {
+  display: block;
+  font-size: 1.05rem;
+}
+.side-nav__sub {
+  display: block;
+  font-size: 0.75rem;
+  opacity: 0.75;
+}
+
+/* the disc floats on black, under a faint spotlight, as large as the space allows */
+.stage {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  background: radial-gradient(circle at 50% 50%, #1a1a1a 0%, #080808 38%, #000 62%);
+}
+/* readings | disc | annotations, lined up with the header's text column */
+.stage__inner {
+  display: grid;
+  grid-template-columns: minmax(13rem, 16rem) minmax(0, 1fr) minmax(13rem, 16rem);
+  gap: 2rem;
+  width: 100%;
+  max-width: 76rem;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 0.5rem 1.5rem 0;
+}
+.stage__disc {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+}
+.flip-scene {
+  aspect-ratio: 1;
+  width: min(100cqw, 100cqh);
+}
+
+/* ── readings panel, set like the header ────────────────────────────────── */
+.info {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.1rem;
+  overflow: hidden;
+  font-size: 0.9rem;
+}
+.info__section {
+  border-top: 1px solid rgb(255 255 255 / 0.25);
+  padding-top: 0.55rem;
+  transition: opacity 300ms;
+}
+.info__section--away {
+  opacity: 0.45;
+}
+.info__eyebrow {
+  margin-bottom: 0.3rem;
+  color: var(--muted);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.info__headline {
+  font-size: 1.7rem;
+  font-weight: 300;
+  letter-spacing: 0.05em;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+.info__sub {
+  margin-top: 0.3rem;
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+.info__value {
+  font-size: 1.05rem;
+}
+.info__engraved {
+  margin-top: 0.15rem;
+  color: var(--muted);
+  font-family: var(--font-serif-yale), Georgia, serif;
+  font-size: 0.85rem;
+  font-style: italic;
+}
+.info__note {
+  margin-top: 0.4rem;
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+.info__rows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.12rem 0;
+}
+.info__rows dt {
+  color: var(--muted);
+}
+.info__rows dd {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.info__week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  border: 1px solid rgb(255 255 255 / 0.25);
+  text-align: center;
+}
+.info__week li + li {
+  border-left: 1px solid rgb(255 255 255 / 0.25);
+}
+.info__week-sym {
+  display: block;
+  padding-top: 0.15rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.info__week-date {
+  display: block;
+  padding-bottom: 0.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── inscriptions panel: the engraving's German and Latin, in English ──── */
+.stage__notes {
+  display: flex;
+  min-height: 0;
+}
+.notes {
+  width: 100%;
+  justify-content: safe center;
+  overflow-y: auto;
+  scrollbar-color: #333 transparent;
+  scrollbar-width: thin;
+}
+.notes__title {
+  color: var(--accent);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.notes__item {
+  outline: none;
+  transition:
+    border-color 200ms,
+    opacity 300ms;
+}
+.notes__item--linked {
+  cursor: default;
+}
+.notes__item--lit,
+.notes__item:focus-visible {
+  border-top-color: var(--accent);
+}
+.notes__item--lit .info__eyebrow,
+.notes__item:focus-visible .info__eyebrow {
+  color: var(--accent);
+}
+/* the words as engraved, in the same hand as the windows, silver on black */
+.notes__engraved {
+  color: #d4d6da;
+  font-family: var(--font-engraved), Georgia, serif;
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
+.notes__english {
+  margin-top: 0.2rem;
+  font-size: 0.9rem;
+}
+.notes__phase {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.notes__why {
+  margin-top: 0.35rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+.notes__pairs > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0.12rem 0;
+}
+.notes__pairs dt {
+  font-size: 0.95rem;
+}
+.notes__pairs dd {
+  font-size: 0.85rem;
+  opacity: 0.9;
+}
+.notes__pairs--saints {
+  margin-top: 0.3rem;
+}
+.notes__planets {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  border: 1px solid rgb(255 255 255 / 0.25);
+  text-align: center;
+}
+.notes__planet + .notes__planet {
+  border-left: 1px solid rgb(255 255 255 / 0.25);
+}
+.notes__planet {
+  cursor: pointer;
+  transition: background-color 150ms;
+}
+.notes__planet:hover,
+.notes__planet:focus-visible {
+  background: rgb(255 255 255 / 0.06);
+  outline: none;
+}
+.notes__planet[aria-selected="true"] {
+  background: rgb(126 163 230 / 0.16);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.notes__planet[aria-selected="true"] .notes__planet-day {
+  color: var(--accent);
+}
+.notes__planet-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+.notes__planet-big {
+  color: #d4d6da;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+.notes__planet-facts {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+  column-gap: 1.1rem;
+  margin-top: 0.3rem;
+}
+.notes__planet-facts dt {
+  color: var(--muted);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.notes__planet-facts dd {
+  font-size: 0.85rem;
+}
+.notes__why strong {
+  color: #d4d6da;
+  font-weight: 600;
+}
+.notes__planet-sym {
+  display: block;
+  padding-top: 0.15rem;
+  color: #d4d6da;
+}
+.notes__planet-day {
+  display: block;
+  padding-bottom: 0.15rem;
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.notes__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.notes__close {
+  cursor: pointer;
+  border-radius: 999px;
+  padding: 0 0.35rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+.notes__close:hover,
+.notes__close:focus-visible {
+  color: var(--fg);
+  outline: 1px solid rgb(255 255 255 / 0.35);
+}
+.notes__gap {
+  height: 0.55rem;
+}
+/* where each note's facts come from, folded away until asked for */
+.notes__sources {
+  margin-top: 0.7rem;
+  color: var(--muted);
+  font-size: 0.7rem;
+  line-height: 1.4;
+}
+.notes__sources summary {
+  cursor: pointer;
+  width: fit-content;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.notes__sources summary:hover,
+.notes__sources summary:focus-visible {
+  color: var(--accent);
+  outline: none;
+}
+.notes__sources ol {
+  margin-top: 0.35rem;
+  padding-left: 1.1rem;
+  list-style: decimal;
+}
+.notes__sources li + li {
+  margin-top: 0.25rem;
+}
+.notes__sources a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.notes__intro {
+  margin: 0 0 0.6rem;
+}
+/* every inscription on this side, as a list to pick from */
+.notes__list li + li {
+  border-top: 1px solid rgb(255 255 255 / 0.1);
+}
+.notes__pick {
+  display: block;
+  width: 100%;
+  cursor: pointer;
+  padding: 0.35rem 0;
+  text-align: left;
+}
+.notes__pick-label {
+  display: block;
+  color: var(--muted);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: color 150ms;
+}
+.notes__pick-engraved {
+  display: block;
+  font-size: 0.98rem;
+}
+.notes__pick:hover .notes__pick-label,
+.notes__pick:focus-visible .notes__pick-label {
+  color: var(--accent);
+}
+.notes__pick:focus-visible {
+  outline: none;
+}
+
+/* a fixed inscription on the plate that can be clicked */
+.note-hotspot {
+  cursor: pointer;
+  fill: transparent;
+}
+
+/* the window a note points at, outlined on the calendar */
+.window-lit {
+  fill: rgb(126 163 230 / 0.26);
+  stroke: var(--accent);
+  stroke-width: 0.011;
+  stroke-linejoin: round;
+  animation: window-lit-pulse 1.6s ease-in-out infinite;
+}
+@keyframes window-lit-pulse {
+  50% {
+    stroke-opacity: 0.55;
+    fill-opacity: 0.6;
+  }
+}
+
+/* mid-width screens: both side columns narrow so the disc keeps its room */
+@media (max-width: 1280px) {
+  .stage__inner {
+    grid-template-columns: minmax(11.5rem, 14rem) minmax(0, 1fr) minmax(11.5rem, 14rem);
+    gap: 1.5rem;
+  }
+}
+/* short screens: tighten the panel so it still fits without scrolling */
+@media (max-height: 760px) {
+  .info {
+    gap: 0.55rem;
+    font-size: 0.82rem;
+  }
+  .info__section {
+    padding-top: 0.4rem;
+  }
+  .info__headline {
+    font-size: 1.35rem;
+  }
+  .info__rows > div {
+    padding: 0.04rem 0;
+  }
+}
+/* very short screens: drop the engraved German line and the weekday note */
+@media (max-height: 620px) {
+  .info__engraved,
+  .notes__why,
+  .info__note {
+    display: none;
+  }
+}
+
+/* phones and narrow tablets: the disc on top, a compact grid of the readings below */
+@media (max-width: 960px) {
+  .stage__inner {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    padding: 0.5rem 1rem 0;
+  }
+  /* a tapped inscription opens as a sheet over the bottom of the screen */
+  .stage__notes {
+    position: fixed;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    left: 0.75rem;
+    z-index: 20;
+    max-height: 50dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--line);
+    border-top: 2px solid var(--accent);
+    border-radius: 8px;
+    background: rgb(13 13 13 / 0.97);
+    box-shadow: 0 -8px 30px rgb(0 0 0 / 0.6);
+    padding: 0.7rem 1rem 0.9rem;
+  }
+  .stage__notes[data-open="false"] {
+    display: none;
+  }
+  .stage__notes .notes {
+    display: block;
+    max-width: none;
+    margin: 0;
+    font-size: 0.85rem;
+  }
+  .stage__notes .notes__title {
+    display: none;
+  }
+  .stage__notes .info__section {
+    border-top: none;
+    padding-top: 0;
+  }
+  .notes__close {
+    font-size: 1rem;
+    padding: 0.1rem 0.5rem;
+  }
+  .info {
+    order: 2;
+    display: grid;
+    grid-template-areas:
+      "month season"
+      "week week"
+      "sun moon";
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem 1.25rem;
+    width: 100%;
+    max-width: 34rem;
+    margin: 0 auto;
+    overflow: visible;
+    font-size: 0.78rem;
+  }
+  .info__section {
+    padding-top: 0.35rem;
+  }
+  .info__section--month {
+    grid-area: month;
+  }
+  .info__section--season {
+    grid-area: season;
+  }
+  .info__section--week {
+    grid-area: week;
+  }
+  .info__section--sun {
+    grid-area: sun;
+  }
+  .info__section--moon {
+    grid-area: moon;
+  }
+  .info__eyebrow {
+    margin-bottom: 0.15rem;
+    font-size: 0.62rem;
+  }
+  .info__headline {
+    font-size: 1.15rem;
+  }
+  .info__sub,
+  .info__note,
+  .info__value {
+    font-size: 0.78rem;
+  }
+  .info__sub {
+    margin-top: 0.15rem;
+  }
+  .info__rows > div {
+    padding: 0;
+  }
+  /* the week strip and its note share one line */
+  .info__section--week {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 0.75rem;
+  }
+  .info__section--week .info__eyebrow {
+    flex-basis: 100%;
+  }
+  .info__week {
+    flex: 1 1 13rem;
+  }
+  .info__note {
+    margin-top: 0;
+  }
+  .info__engraved {
+    display: none;
+  }
+}
+
+/* short phones (e.g. iPhone SE): trim extras so the disc keeps a usable size */
+@media (max-width: 640px) and (max-height: 760px) {
+  .masthead__subtitle,
+  .info__note {
+    display: none;
+  }
+  .info {
+    gap: 0.35rem 1.25rem;
+  }
+  /* symbol and date side by side, so the week strip is one line high */
+  .info__week li {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.2rem;
+    padding: 0.1rem 0;
+  }
+  .info__week-sym,
+  .info__week-date {
+    padding: 0;
+  }
+}
+
+.hint__short {
+  display: none;
+}
+@media (max-width: 640px) {
+  .hint__long {
+    display: none;
+  }
+  .hint__short {
+    display: inline;
+  }
+}
+
+/* on phones, keep the header short so the disc gets the room */
+@media (max-width: 640px) {
+  .side-nav__sub {
+    display: none;
+  }
+  .masthead__subtitle {
+    font-size: 0.8rem;
+  }
+}
+
+.hint {
+  flex: none;
+  padding: 0.35rem 1rem 0.75rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+/* ── flipping the medallion ─────────────────────────────────────────────── */
+.flip-scene {
+  perspective: 1800px;
+}
+.flip-card,
+.flip-face {
+  height: 100%;
+}
+.flip-card {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 700ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.flip-card[data-side="back"] {
+  transform: rotateY(180deg);
+}
+.flip-face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.flip-face--back {
+  transform: rotateY(180deg);
+}
+
+/* ── turnable discs ─────────────────────────────────────────────────────── */
+.disc {
+  cursor: grab;
+  outline: none;
+}
+.disc[data-dragging="true"] {
+  cursor: grabbing;
+}
+.disc-rotor {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.disc-rotor[data-dragging="true"] {
+  transition: none;
+}
+.disc-ring {
+  stroke: var(--accent);
+  stroke-width: 0.012;
+  opacity: 0;
+  transition: opacity 150ms;
+}
+.disc:hover > .disc-ring {
+  opacity: 0.45;
+}
+.disc:focus-visible > .disc-ring,
+.disc[data-dragging="true"] > .disc-ring {
+  opacity: 0.9;
+}
+
+.window-text {
+  fill: var(--ink);
+  /* hand-engraved italic, like the lettering on the calendar itself */
+  font-family: var(--font-engraved), Georgia, serif;
+  /* a hairline outline thickens the script to match the cut lines of the engraving */
+  stroke: var(--ink);
+  stroke-width: 0.0022;
+  stroke-linejoin: round;
+}
+.window-text--missing {
+  fill: #6d5f40;
+  stroke: #6d5f40;
+  font-style: italic;
+}
+
+/* ── rotate arrows ─────────────────────────────────────────────────────── */
+.rotate-arrow {
+  cursor: pointer;
+  outline: none;
+}
+.rotate-arrow__hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 0.16;
+  pointer-events: stroke;
+}
+.rotate-arrow__halo {
+  fill: none;
+  stroke: rgb(0 0 0 / 0.55);
+  stroke-width: 0.03;
+  stroke-linecap: round;
+}
+.rotate-arrow__line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 0.016;
+  stroke-linecap: round;
+  transition: stroke 120ms, stroke-width 120ms;
+}
+.rotate-arrow__head {
+  fill: var(--accent);
+}
+.rotate-arrow:hover .rotate-arrow__line,
+.rotate-arrow:focus-visible .rotate-arrow__line {
+  stroke: var(--accent-hover);
+  stroke-width: 0.022;
+}
+.rotate-arrow:focus-visible .rotate-arrow__halo {
+  stroke: rgb(255 255 255 / 0.3);
+  stroke-width: 0.05;
+}
+.rotate-arrows__dot {
+  fill: var(--accent);
+  stroke: rgb(0 0 0 / 0.55);
+  stroke-width: 0.006;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .disc-rotor,
+  .flip-card {
+    transition: none;
+  }
+  .window-lit {
+    animation: none;
+  }
+}
+
+
+
+
+
+
