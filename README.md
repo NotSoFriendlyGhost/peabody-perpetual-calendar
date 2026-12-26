@@ -8,8 +8,6 @@
 
 The original is a German *Calendarium Perpetuum* from around 1580, probably made in Nuremberg and now in the [Yale Peabody Museum](https://peabody.yale.edu/news/perpetual-calendar). It is engraved silver, 6 cm across, with four turning discs that track the moon, the sun, the seasons and the days of the week.
 
-It only makes sense when you turn it, but it is kept in storage and seen on request. This web app lets anyone handle it, and translates the German and Latin along the way.
-
 ## What you can do
 
 - **Turn the discs.** Drag them, press the curved arrows, or use the arrow keys. Each disc snaps into place, and the windows cut into it show new readings.
